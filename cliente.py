@@ -75,23 +75,24 @@ print(json.dumps(respuesta.json(), indent=2, ensure_ascii=False))
 # Para entender cómo funciona por dentro
 # =============================================================================
 
-print("\n=== EXTRA: LLAMADA DIRECTA A OLLAMA ===")
+print("\n=== EXTRA: LLAMADA DIRECTA AL LLM (sin pasar por FastAPI) ===")
 
-OLLAMA_URL = "http://localhost:11434/api/generate"
+# Misma URL que en servidor.py - cambia según lo que uses
+LLM_URL = "http://localhost:11434/v1/chat/completions"
+# LLM_URL = "http://192.168.1.50:1234/v1/chat/completions"  # LM Studio del profe
 
 payload = {
     "model": "llama3.2",
-    "prompt": "¿Qué es un RemoteEvent en Roblox? Una frase.",
+    "messages": [{"role": "user", "content": "¿Qué es un RemoteEvent en Roblox? Una frase."}],
     "stream": False
 }
 
 try:
-    respuesta = requests.post(OLLAMA_URL, json=payload, timeout=60)
+    respuesta = requests.post(LLM_URL, json=payload, timeout=60)
     respuesta.raise_for_status()
 
     datos = respuesta.json()
-    print(f"Respuesta: {datos['response']}")
+    print(f"Respuesta: {datos['choices'][0]['message']['content']}")
 
 except requests.exceptions.ConnectionError:
-    print("No se puede conectar a Ollama. ¿Está arrancado?")
-    print("Prueba: ollama serve")
+    print("No se puede conectar al LLM. ¿Está arrancado?")

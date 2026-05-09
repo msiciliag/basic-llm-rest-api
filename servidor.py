@@ -15,16 +15,16 @@ from fastapi import FastAPI, Request
 
 # -----------------------------------------------------------------------------
 # CONFIGURACIÓN
-# Cambia la URL según dónde esté el modelo
+# Cambia la URL y el modelo según dónde esté el LLM
 # -----------------------------------------------------------------------------
 
 # Ollama en tu propia máquina:
-LLM_URL = "http://localhost:11434/api/generate"
+LLM_URL = "http://localhost:11434/v1/chat/completions"
+MODELO = "llama3.2"
 
 # LM Studio en la máquina del profe (pon la IP que te dé):
-# LLM_URL = "http://192.168.1.50:11434/api/generate"
-
-MODELO = "llama3.2"  # Cambia al modelo que tengas descargado
+# LLM_URL = "http://192.168.1.50:1234/v1/chat/completions"
+# MODELO = "llama-3.2-1b-instruct"
 
 
 # -----------------------------------------------------------------------------
@@ -97,14 +97,14 @@ async def preguntar(request: Request):
 def llamar_llm(pregunta: str) -> str:
     payload = {
         "model": MODELO,
-        "prompt": pregunta,
+        "messages": [{"role": "user", "content": pregunta}],
         "stream": False   # False = esperamos la respuesta completa de golpe
     }
 
     respuesta = requests.post(LLM_URL, json=payload, timeout=60)
     respuesta.raise_for_status()  # Lanza error si algo falla
 
-    return respuesta.json()["response"].strip()
+    return respuesta.json()["choices"][0]["message"]["content"].strip()
 
 
 # =============================================================================
